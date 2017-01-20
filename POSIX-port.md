@@ -1,5 +1,4 @@
-# How to use the framework in POSIX
-The project is being ported to POSIX. The following development environment is being used:
+The project has been ported to POSIX and every release is tested in linux. The following development environment is being used:
 
  * **Operating System:** [Ubuntu](http://www.ubuntu.com/download) 15 x64
  * **Toolchain:** [Clang C++ compiler](http://clang.llvm.org/) v3.6 with [libc++](http://libcxx.llvm.org/)
