@@ -1,6 +1,6 @@
 **Pardon me. This documentation is still in development.**
 
-# Why should I use this framework?
+## Why should I use this framework?
 
 The main objective of 3FD is to help C++ programmers to code their applications faster writing less boiler plate code. These are the main features provided by the framework:
 
@@ -12,7 +12,7 @@ The main objective of 3FD is to help C++ programmers to code their applications 
 * Helpers & wrappers around Microsoft RPC API, for quick development of RPC servers and clients
 * [Garbage collection](http://github.com/faburaya/3fd/wiki/garbage_collection)
 
-# How to use 3FD
+## How to use 3FD
 
 Previous versions of the framework were available as compiled DLL's deployed by an msi installer, and that was part of the mentality when the framework was thought to behave like a COM component. However, after working with portions of the framework on the field, I came to the conclusion that C++ programmers are better served with a distributed source code of a highly modularized framework solution.
 
@@ -20,7 +20,7 @@ Basically, you download the source code where the main project is the framework.
 
 3FD makes use of both [POCO](http://pocoproject.org) and [Boost](http://www.boost.org), so you need to have them in your system. Also, in Windows [Visual Leak Detector](http://vld.codeplex.com) is used to control memory leaks, but you can rule this out of the dependencies if you want, by just erasing the _#include \<vld.h\>_ in _preprocessing.h_.
 
-# System Requirements
+## System Requirements
 
 Applications built using the framework require at least Windows Vista (or Server 2008). The main reason for such dependency is because these Windows versions introduced several improvements in the Win32 API that help this framework to be faster.
 
@@ -28,7 +28,8 @@ The project is currently being developed in [Visual Studio 2015 Community Update
 
 The distributions of [MinGW for Windows](http://tdm-gcc.tdragon.net/) based on GCC 4.7 are still not compatible. They are not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang and libc++ were chosen in the POSIX port of 3FD.
 
-# Setting up your build environment to use 3FD
+## Setting up your build environment to use 3FD
+
 First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML and Util)  and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. The Visual Studio solution uses the macro variables _BOOST_HOME_ and _POCO_ROOT_ (set in the property sheets) to find the location of these libraries. The procedure for [the posix port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
 Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. Then there are just a couple of things to set:
@@ -39,7 +40,7 @@ Once the framework is compiled, you are going to set up your solution to link to
 
 Now you are ready to go!
 
-# A quick start guided by examples
+## A quick start guided by examples
 
 For a quick start, please refer to the source code where you can find examples of utilization:
 
