@@ -27,3 +27,53 @@ Futhermore, the garbage collector can only trace memory held by sptr objects. If
 
 The code below gives a taste of how to code using garbage collection:
 
+    #include "3FD/exceptions.h"
+    #include "3FD/runtime.h" // header needed to perform the framework instantiation
+    #include "3FD/sptr.h" // header needed to use garbage collection
+
+    using namespace _3fd::core;
+    using _3fd::gc::sptr;
+
+    class MyClass
+    {
+        // ... declaration and definition of this class
+    }
+
+    int main()    
+    {
+        // Create a framework instance
+        FrameworkInstance framework;
+
+        // Once the framework instance has been initialized, you can use its features:
+
+        CALL_STACK_TRACE;
+
+        try
+        {
+            // Create a sptr object
+            sptr<MyClass> mySafePointer;
+
+            // Assign a dinamically allocated object to it using the macro 'has'
+            mySafePointer.has(MyClass("some text argument", true));
+
+            // Use the safe pointer just like you use a C-Style pointer:
+
+            if(mySafePointer->m_someIntegerMember > 478)
+            {
+                // ...
+            }
+
+            /* End of scope is reached. The object 'mySafePointer' will be destructed, 
+            which will tell the GC that the referred memory location became inaccessible, 
+            hence leading to its deallocation. */
+        }
+        // Catch a possible memory allocation failure:
+        catch(IAppException &ex)
+        {
+            // ...
+        }
+
+        /* When the end of the scope that declares the framework instance is reached, 
+           the instance is requested to terminate. After the GC is shutdown, garbage 
+           collection becomes unavailable. */
+    }
