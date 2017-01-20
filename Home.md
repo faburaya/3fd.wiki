@@ -10,7 +10,7 @@ The main objective of 3FD is to help C++ programmers to code their applications 
 * A OOP+RAII model for ISAM data access backed by Microsoft ESE
 * Helpers & wrappers around Microsoft WWS API, for quick development of SOAP web services
 * Helpers & wrappers around Microsoft RPC API, for quick development of RPC servers and clients
-* [Garbage collection](http://github.com/faburaya/3fd/wiki/garbage_collection)
+* [Garbage collection](http://github.com/faburaya/3fd/wiki/the-garbage-collector)
 
 ## How to use 3FD
 
