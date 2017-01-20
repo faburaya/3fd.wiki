@@ -4,7 +4,7 @@
 
 The main objective of 3FD is to help C++ programmers to code their applications faster writing less boiler plate code. These are the main features provided by the framework:
 
-* [An error handling infrastructure with stack tracing](http://github.com/faburaya/3fd/wiki/error_handling_infrastructure)
+* [An error handling infrastructure with stack tracing](http://github.com/faburaya/3fd/wiki/the-error-handling-infrastructure)
 * A simplified model for heterogeneous programming backed by OpenCL
 * A OOP+RAII model for relational data access backed by SQLite embedded engine
 * A OOP+RAII model for ISAM data access backed by Microsoft ESE
