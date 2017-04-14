@@ -64,14 +64,33 @@ In fact, such options are already applied by _configure.sh_ as described in the 
 
 This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL wrappers and MSSQL broker helpers.
 
-The helpers for Microsoft SQL Server Broker Service rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
+I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapted to use the CPU as the accelerator device. You can change it to GPU if you are running your POSIX in real hardware with OpenCL enabled drivers. My testing environment has AMD hardware, so I have installed the [AMD APP SDK](http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/), which should be enough to make things work. However, those things rarely install without glitches. In my case, the installation scripts always fail just after registering the OpenCL device vendor in _/etc/OpenCL/vendors_. Then I need to go into the AMD APP SDK installation directory (usually _/opt/AMDAPPSDK-X.Y_) and
+
+ 1. Merge the directory _lib/sdk_ into _lib_ (overwriting the link _libOpenCL.so_)
+ 2. Add this lib path to _/etc/ld.so.conf.d/amdapp_x86_64.conf_ (for x64)
+ 3. Run _ldconfig_ (with -v parameter to check if everything is okay)
+ 4. Test the setup running _bin/clinfo_ that comes with the AMD APP SDK
+
+Notice that even when you set everything right, some tests might not pass. In my Linux environment, for example, the CPU device is not capable of enqueuing an asynchronous buffer mapping with out-of-order execution. Those things can happen even on Windows. For example, I have an Intel Core i5 machine whose integrated GPU cannot perform most of the buffer mapping operations. I guess these are short-comings of the OpenCL implementations of those vendors. (Normally, AMD hardware devices are the most compliant with Khronos OpenCL standard.)
+
+The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
 
  * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
  * The firewall allows your Linux box to connect to such TCP port
  * You have created the database for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
  * You have created the login "tester" with password "tester", and granted _db_owner_ privilege to such user in _SvcBrokerDatabase_
- * You have installed the [Microsoft ODBC driver for SQL Server](https://docs.microsoft.com/en-us/sql/connect/odbc/linux/connection-string-keywords-and-data-source-names-dsns)
+ * You have installed the [Microsoft ODBC driver for SQL Server](http://docs.microsoft.com/en-us/sql/connect/odbc/linux/connection-string-keywords-and-data-source-names-dsns)
  * The hardcoded connection string is right in _IntegrationTests/tests_broker.cpp_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+
+**ATTENTION!**
+
+Make sure that the MSSQL ODBC driver is correctly set for all ODBC driver managers. For example, I have 3 driver managers in my Linux box:
+
+ 1. iODBC installed via apt package manager
+ 2. unixODBC installed via apt package manager (this version has the dynamically linked libraries)
+ 3. unixODBC built from source (this version has the statically linked libraries)
+
+My POCO C++ libraries were built using unixODBC static libraries in order to reduce dependency on 3rd party stuff, and the installation of such driver manager is in _/usr/local_, which uses _odbcinst.ini_ in _/usr/local/etc/_ instead of _/etc_. After setup of OpenCL environment (which is completely unrelated), I saw the ODBC connections failing because they could no longer find the driver. I fixed that appending the content of _/opt/microsoft/msodbcsql/etc/odbcinst.ini_ to _/usr/local/etc/odbcinst.ini_. Voilá, ODBC was working again ;)
 
 ## 7. Build 3FD
 
