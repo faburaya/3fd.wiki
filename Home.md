@@ -30,7 +30,7 @@ The distributions of [MinGW for Windows](http://tdm-gcc.tdragon.net/) based on G
 
 ## Setting up your build environment to use 3FD
 
-First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML and Util)  and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. The Visual Studio solution uses the macro variables _BOOST_HOME_ and _POCO_ROOT_ (set in the property sheets) to find the location of these libraries. The procedure for [the posix port is here](http://github.com/faburaya/3fd/wiki/posix-port).
+First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. The Visual Studio solution uses the macro variables _BOOST_HOME_ and _POCO_ROOT_ (set in the property sheets) to find the location of these libraries. The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
 Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. Then there are just a couple of things to set:
 
