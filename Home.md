@@ -1,13 +1,13 @@
-**Pardon me. This documentation is still in development.**
-
 ## Why should I use this framework?
 
 The main objective of 3FD is to help C++ programmers to code their applications faster writing less boiler plate code. These are the main features provided by the framework:
 
 * [An error handling infrastructure with stack tracing](http://github.com/faburaya/3fd/wiki/the-error-handling-infrastructure)
+* An easy to use command line parser
 * A simplified model for heterogeneous programming backed by OpenCL
 * A OOP+RAII model for relational data access backed by SQLite embedded engine
 * A OOP+RAII model for ISAM data access backed by Microsoft ESE
+* Helpers for quick setup and use of Microsoft SQL Server Service Broker queues
 * Helpers & wrappers around Microsoft WWS API, for quick development of SOAP web services
 * Helpers & wrappers around Microsoft RPC API, for quick development of RPC servers and clients
 * [Garbage collection](http://github.com/faburaya/3fd/wiki/the-garbage-collector)
