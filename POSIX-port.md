@@ -60,7 +60,20 @@ No need to download [googletest](https://code.google.com/p/googletest/) because 
 
 In fact, such options are already applied by _configure.sh_ as described in the next step.
 
-## 6. Build 3FD
+## 6. Prepare to make integration tests work
+
+This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL wrappers and MSSQL broker helpers.
+
+The helpers for Microsoft SQL Server Broker Service rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
+
+ * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
+ * The firewall allows your Linux box to connect to such TCP port
+ * You have created the database for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
+ * You have created the login "tester" with password "tester", and granted _db_owner_ privilege to such user in _SvcBrokerDatabase_
+ * You have installed the [Microsoft ODBC driver for SQL Server](https://docs.microsoft.com/en-us/sql/connect/odbc/linux/connection-string-keywords-and-data-source-names-dsns)
+ * The hardcoded connection string is right in _IntegrationTests/tests_broker.cpp_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+
+## 7. Build 3FD
 
 Edit 3FD project files (for qmake they are the *.pro, and for CMake they are the CMakeLists.txt inside each project directory) so as to set the correct location for your builds of POCO and Boost.
 
@@ -85,7 +98,7 @@ Extract the contents of _cmake_build_scripts.tar.gz_ to the root of the sources 
 
 Notice that first 3FD and gtest were built, because the integration tests depend on them. The script _configure.sh_ invokes _make clean_ and regenerates the makefile from CMakeLists.txt.
 
-## 7. Link your project to 3FD
+## 8. Link your project to 3FD
 
 Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. Then there are just a couple of things to set:
 
