@@ -28,6 +28,35 @@ The project is currently being developed in [Visual Studio 2015 Community Update
 
 The distributions of [MinGW for Windows](http://tdm-gcc.tdragon.net/) based on GCC 4.7 are still not compatible. They are not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang and libc++ were chosen in the POSIX port of 3FD.
 
+## Prepare to make integration tests work
+
+This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the Microsoft RPC and WWS API wrappers and MSSQL broker helpers.
+
+### Microsoft RPC
+
+The integration tests for RPC wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient project) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the RPC server to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running, and when the request-response test case starts, then the execution of _TestRpcClient.exe_ can be resumed.
+
+The tests cover several scenarios with different security set-ups. The security set-up is chosen when the test applications are built, by choosing one of the macros in _TestShared\rpc_test_shared.h_:
+
+ * **SCENARIO_SINGLE_BOX_LOCAL_SEC** is the most simple scenario, requires all test applications to run in a single box using Windows local security for authentication (NTLM) of calls using both local and TCP protocol sequences
+ * **SCENARIO_SINGLE_BOX_AD_SEC** also has all test applications running in a single box, but there is availability of Microsoft Active Directory Services for authentication (Kerberos) of calls using both local and TCP protocol sequences
+ * **SCENARIO_REMOTE_WITH_AD_SEC** uses only TCP protocol sequence, hence allowing the client and test applications to run in separate boxes and authenticate using Microsoft Active Directory Services (Kerberos)
+
+
+
+### Windows Web Services API
+
+### Broker
+
+The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
+
+ * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
+ * The firewall allows incoming connections to such TCP port (by default, Windows Firewall does not)
+ * You have created the database for tests, which can be done by running the script CreateMsSqlSvcBrokerDatabase.sql
+You have created the login "tester" with password "tester", and granted db_owner privilege to such user in SvcBrokerDatabase
+ * You have installed the Microsoft ODBC driver for SQL Server
+ * The hardcoded connection string is right in IntegrationTests\tests_broker.cpp, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+
 ## Setting up your build environment to use 3FD
 
 First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. The Visual Studio solution uses the macro variables _BOOST_HOME_ and _POCO_ROOT_ (set in the property sheets) to find the location of these libraries. The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
@@ -44,7 +73,7 @@ Now you are ready to go!
 
 For a quick start, please refer to the source code where you can find examples of utilization:
 
-[SOURCE CODE >> Files](https://github.com/faburaya/3fd/tree/master) >> IntegrationTests/TestRpcClient/TestWwsClient/VideoTranscoder
+[SOURCE CODE >> Files](https://github.com/faburaya/3fd/tree/master) >> IntegrationTests | TestRpcClient | TestWwsClient | VideoTranscoder
 
 This is rather the integration tests used in the framework development. Because it covers all important features of 3FD, newcomers can use it as a pretty comprehensive sample code. (The googletest framework syntax for "assert's" and "expect's" do obfuscate it a litte bit, but not that much.)
 
