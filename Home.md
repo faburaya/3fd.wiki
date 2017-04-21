@@ -69,7 +69,7 @@ For transport security, again you need to set up some certificates. In the Visua
 
 > makecert -pe -n "CN=Certification Authority for Development" -cy authority -ss root -sr LocalMachine -a sha256 -r CertAuth4Dev.cer
 
-This creates a certification authority and install it under _"Trusted Root Certification Authorities\Certificates"_ (in management console). Then, use the new CA to create a new certificate for your local machine. Notice you must use your computer name in the command below:
+This creates a certification authority and install it under _"Trusted Root Certification Authorities\Certificates"_ (in management console). Then, use the new CA to create a new certificate for your local machine. Notice you must use your computer name in the commands below:
 
 (n server machine)
 > makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.1 SignedByCA4Dev.cer
@@ -118,7 +118,7 @@ Now you are ready to go!
 
 For a quick start, please refer to the source code where you can find examples of utilization:
 
-[SOURCE CODE >> Files](https://github.com/faburaya/3fd/tree/master) >> IntegrationTests | TestRpcClient | TestWwsClient | VideoTranscoder
+[SOURCE CODE >> Files](https://github.com/faburaya/3fd/tree/master) >> IntegrationTests | TestRpcClient | TestWwsClient | VideoTranscoder | ImageTranscoder
 
 This is rather the integration tests used in the framework development. Because it covers all important features of 3FD, newcomers can use it as a pretty comprehensive sample code. (The googletest framework syntax for "assert's" and "expect's" do obfuscate it a litte bit, but not that much.)
 
