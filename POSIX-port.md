@@ -62,9 +62,9 @@ In fact, such options are already applied by _configure.sh_ as described in the 
 
 ## 6. Prepare to make integration tests work
 
-### 6.1. OpenCL
-
 This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL wrappers and MSSQL broker helpers.
+
+### 6.1. OpenCL
 
 I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapted to use the CPU as the accelerator device. You can change it to GPU if you are running your POSIX in real hardware with OpenCL enabled drivers. My testing environment has AMD hardware, so I have installed the [AMD APP SDK](http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/), which should be enough to make things work. However, those things rarely install without glitches. In my case, the installation scripts always fail just after registering the OpenCL device vendor in _/etc/OpenCL/vendors_. Then I need to go into the AMD APP SDK installation directory (usually _/opt/AMDAPPSDK-X.Y_) and
 
