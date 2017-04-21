@@ -36,13 +36,29 @@ This is optional, but you might want to run the integration tests in order to te
 
 The integration tests for RPC wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient project) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the RPC server to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running, and when the request-response test case starts, then the execution of _TestRpcClient.exe_ can be resumed.
 
-The tests cover several scenarios with different security set-ups. The security set-up is chosen when the test applications are built, by choosing one of the macros in _TestShared\rpc_test_shared.h_:
+The tests cover several scenarios with different security set-ups. The security set-up for NTLM and Kerberos SSP's is selected when the test applications are built, by choosing one of the macros in _TestShared\rpc_test_shared.h_:
 
  * **SCENARIO_SINGLE_BOX_LOCAL_SEC** is the most simple scenario, requires all test applications to run in a single box using Windows local security for authentication (NTLM) of calls using both local and TCP protocol sequences
  * **SCENARIO_SINGLE_BOX_AD_SEC** also has all test applications running in a single box, but there is availability of Microsoft Active Directory Services for authentication (Kerberos) of calls using both local and TCP protocol sequences
  * **SCENARIO_REMOTE_WITH_AD_SEC** uses only TCP protocol sequence, hence allowing the client and test applications to run in separate boxes and authenticate using Microsoft Active Directory Services (Kerberos)
 
+You are also required to specify you RPC server location and its SPN (registered Server Principal Name, which unless set otherwise is the FQDN of the user account running _IntegrationTests.exe_) in the beginning of _TestRpcClient\tests_rpc.cpp_.
 
+For the SCHANNEL test case you must set up client and server side certificates. For Windows 8.1 and later you can do it with a Powershell prompt elevated with admin privileges:
+
+(in server machine)
+> New-SelfSignedCertificate -Type SSLServerAuthentication -Subject "CN=MySelfSignedCert4DevTestsClient" -Provider "Microsoft Strong Cryptographic Provider" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.2","2.5.29.17={text}upn=john.smith@outlook.com") -KeyUsage DataEncipherment -KeyAlgorithm RSA -KeyExportPolicy ExportableEncrypted -KeyLength 2048 -CertStoreLocation "Cert:\LocalMachine\My" -NotAfter $(get-date -year 2026)
+
+(in client machine)
+> New-SelfSignedCertificate -Type SSLServerAuthentication -Subject "CN=MySelfSignedCert4DevTestsServer" -Provider "Microsoft Strong Cryptographic Provider" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.1","2.5.29.17={text}upn=john.smith@outlook.com") -KeyUsage DataEncipherment -KeyAlgorithm RSA -KeyExportPolicy ExportableEncrypted -KeyLength 2048 -CertStoreLocation "Cert:\LocalMachine\My" -NotAfter $(get-date -year 2026)
+
+In case you are running the tests in an older Windows version, you will need to find a Win8.1+ box to generate a single certificate with the command
+
+> New-SelfSignedCertificate -Type SSLServerAuthentication -Subject "CN=MySelfSignedCert4DevTests" -Provider "Microsoft Strong Cryptographic Provider" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.2,1.3.6.1.5.5.7.3.1","2.5.29.17={text}upn=john.smith@outlook.com") -KeyUsage DataEncipherment -KeyAlgorithm RSA -KeyExportPolicy ExportableEncrypted -KeyLength 2048 -CertStoreLocation "Cert:\LocalMachine\My" -NotAfter $(get-date -year 2026)
+
+than you can export it to a pfx file (including the private key) and import in your test machine(s).
+
+Notice that in parameter _Subject_ you must have the same name used in source files _IntegrationTests\tests_rpc.cpp_ and _TestRpcClient\tests_rpc.cpp_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
 
 ### Windows Web Services API
 
