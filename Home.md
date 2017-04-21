@@ -32,9 +32,9 @@ The distributions of [MinGW for Windows](http://tdm-gcc.tdragon.net/) based on G
 
 This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the Microsoft RPC and WWS API wrappers and MSSQL broker helpers.
 
-### Microsoft RPC
+The integration tests for RPC and WWS API wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient and TestsWwsClient projects) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the servers to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running. When the RPC request-response test case starts at server side, then the execution of _TestRpcClient.exe_ can be resumed. When the server side test case for WWS module starts, then the execution of _TestWwsClient.exe_ can be resumed.
 
-The integration tests for RPC wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient project) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the RPC server to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running, and when the request-response test case starts, then the execution of _TestRpcClient.exe_ can be resumed.
+### Microsoft RPC
 
 The tests cover several scenarios with different security set-ups. The security set-up for NTLM and Kerberos SSP's is selected when the test applications are built, by choosing one of the macros in _TestShared\rpc_test_shared.h_:
 
@@ -62,16 +62,45 @@ Notice that in parameter _Subject_ you must have the same name used in source fi
 
 ### Windows Web Services API
 
+Wrappers for WWS API set up the web server using the provided WSDL. You must specify valid addresses for the endpoints in 
+_IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then you use the same addresses in _TestWwsClient\tests_wws.cpp_.
+
+For transport security, again you need to set up some certificates. In the Visual Studio developer prompt, run
+
+> makecert -pe -n "CN=Certification Authority for Development" -cy authority -ss root -sr LocalMachine -a sha256 -r CertAuth4Dev.cer
+
+This creates a certification authority and install it under _"Trusted Root Certification Authorities\Certificates"_ (in management console). Then, use the new CA to create a new certificate for your local machine. Notice you must use your computer name in the command below:
+
+(n server machine)
+> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.1 SignedByCA4Dev.cer
+
+(in client machine)
+> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.2 SignedByCA4Dev.cer
+
+(In a development environment confined within a single box, you can choose to have only one certificate for both client and server authentication, hence eliminating the "-eku" option.)
+
+Because both client and server must rely in the same certificate CA, when you create the CA in one box, you must export the certificate to a pfx file (including the private key) and import it into the other box. This way, the certificates in both boxes will have been issued by a common trusted CA.
+
+In the server machine, go to the Windows management console (_mmc.exe_) and use the snap-in for certificate management to look for the certificate you have just created. The thumbprint is the hash you will use in the command below. These commands will assign the new certificate to the endpoints _localhost:8888_ and _localhost:8989_:
+
+> netsh http add sslcert ipport=0.0.0.0:8888 certhash=8f43288ad272f3103b6fb1428485ea3014c0bcfe appid={04EBD759-F3FF-4992-8D02-C1BFDB027A58} clientcertnegotiation=enable
+
+> netsh http add sslcert ipport=0.0.0.0:8989 certhash=8f43288ad272f3103b6fb1428485ea3014c0bcfe appid={0670F436-50EA-4B8A-B62A-02EF8B39F9C9} clientcertnegotiation=enable
+
+(The application ID can be any GUID.)
+
+In _TestWwsClient\tests_wws.cpp_ the same hash must be set to variable _clientCertificateThumbprint_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
+
 ### Broker
 
 The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
 
  * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
  * The firewall allows incoming connections to such TCP port (by default, Windows Firewall does not)
- * You have created the database for tests, which can be done by running the script CreateMsSqlSvcBrokerDatabase.sql
-You have created the login "tester" with password "tester", and granted db_owner privilege to such user in SvcBrokerDatabase
+ * You have created the database for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
+You have created the login "tester" with password "tester", and granted db_owner privilege to such user in _SvcBrokerDatabase_
  * You have installed the Microsoft ODBC driver for SQL Server
- * The hardcoded connection string is right in IntegrationTests\tests_broker.cpp, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+ * The hardcoded connection string is right in _IntegrationTests\tests_broker.cpp_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
 
 ## Setting up your build environment to use 3FD
 
