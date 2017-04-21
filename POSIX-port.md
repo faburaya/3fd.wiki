@@ -62,6 +62,8 @@ In fact, such options are already applied by _configure.sh_ as described in the 
 
 ## 6. Prepare to make integration tests work
 
+### 6.1 OpenCL
+
 This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL wrappers and MSSQL broker helpers.
 
 I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapted to use the CPU as the accelerator device. You can change it to GPU if you are running your POSIX in real hardware with OpenCL enabled drivers. My testing environment has AMD hardware, so I have installed the [AMD APP SDK](http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/), which should be enough to make things work. However, those things rarely install without glitches. In my case, the installation scripts always fail just after registering the OpenCL device vendor in _/etc/OpenCL/vendors_. Then I need to go into the AMD APP SDK installation directory (usually _/opt/AMDAPPSDK-X.Y_) and
@@ -72,6 +74,8 @@ I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapt
  4. Test the setup running _bin/clinfo_ that comes with the AMD APP SDK
 
 Notice that even when you set everything right, some tests might not pass. In my Linux environment, for example, the CPU device is not capable of enqueuing an asynchronous buffer mapping with out-of-order execution. Those things can happen even on Windows. For example, I have an Intel Core i5 machine whose integrated GPU cannot perform most of the buffer mapping operations. I guess these are short-comings of the OpenCL implementations of those vendors. (Normally, AMD hardware devices are the most compliant with Khronos OpenCL standard.)
+
+### 6.2. Broker
 
 The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection to the SQL Server instance. For that to work, you need to make sure that
 
