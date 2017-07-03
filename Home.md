@@ -67,15 +67,15 @@ _IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then y
 
 For transport security, again you need to set up some certificates. In the Visual Studio developer prompt, run
 
-> makecert -pe -n "CN=Certification Authority for Development" -cy authority -ss root -sr LocalMachine -a sha256 -r CertAuth4Dev.cer
+> makecert -pe -n "CN=Certification Authority for Development" -cy authority -ss root -sr LocalMachine -r
 
 This creates a certification authority and install it under _"Trusted Root Certification Authorities\Certificates"_ (in management console). Then, use the new CA to create a new certificate for your local machine. Notice you must use your computer name in the commands below:
 
 (n server machine)
-> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.1 SignedByCA4Dev.cer
+> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.1
 
 (in client machine)
-> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.2 SignedByCA4Dev.cer
+> makecert -pe -n "CN=MyComputerName" -ss My -sr LocalMachine -a sha256 -in "Certification Authority for Development" -is root -ir LocalMachine -eku 1.3.6.1.5.5.7.3.2
 
 (In a development environment confined within a single box, you can choose to have only one certificate for both client and server authentication, hence eliminating the "-eku" option.)
 
