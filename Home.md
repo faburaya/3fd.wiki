@@ -110,7 +110,7 @@ First you need to compile the framework. Remember [POCO](http://pocoproject.org)
 
 [Poco C++ v1.6.1 built by MSVC14 for Win10 as static libraries (but dynamically linked to CRT)](https://1drv.ms/u/s!AjW2oDh90VIGl5Rn01uFAZe2VOiZNw)
 
-In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ (as macro variables in the property sheets, or as environment variables).
+In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ (as macro variables in the property sheets, or as environment variables). Pay attention to the fact that, however you choose to get your Boost and POCO builds, the 3FD solution in MSVC expects to find Boost headers in _$(BOOST_HOME)\include_ and libraries in _$(BOOST_HOME)\lib\x64_ (or Win32), while POCO headers in _$(POCO_ROOT)\Foundation\include_ (as an example, specifically for POCO Foundation project).
 
 The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
