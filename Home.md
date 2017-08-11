@@ -26,7 +26,7 @@ Applications built using the framework require at least Windows Vista (or Server
 
 The project is currently being developed in [Visual Studio 2015 Community Update 3](http://www.visualstudio.com/downloads/download-visual-studio-vs) and it uses C++11 language features like lambdas and variadic macros. That's why the client application has to be compiled in a C++11 compliant compiler. Currently, the only compilers I know to be capable of it are the [Microsoft Visual C++ 2013 and 2015](http://www.visualstudio.com/downloads/download-visual-studio-vs) (including Express and Community editions) and [Clang](http://clang.llvm.org/) v3.3 (or later) with [libc++](http://libcxx.llvm.org/).
 
-The distributions of [MinGW for Windows](http://tdm-gcc.tdragon.net/) based on GCC 4.7 are still not compatible. They are not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang and libc++ were chosen in the POSIX port of 3FD.
+In the early stages of this project, the latest distribution of [MinGW for Windows](http://tdm-gcc.tdragon.net/) was based on GCC 4.7, which is not compatible. They were not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang and libc++ were chosen in the POSIX port of 3FD.
 
 ## Prepare to make integration tests work
 
@@ -104,7 +104,15 @@ You have created the login "tester" with password "tester", and granted db_owner
 
 ## Setting up your build environment to use 3FD
 
-First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. The Visual Studio solution uses the macro variables _BOOST_HOME_ and _POCO_ROOT_ (set in the property sheets) to find the location of these libraries. The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
+First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. In order to keep your applications less dependents on third party libraries to be carried around, I made a practical choice to use both Boost and POCO as static libraries. It is a little bit of work to build all of them from source, so I made those builds available for download:
+
+[Boost v1.63 built by MSVC14 for Win10 as static libraries (but dynamically linked to CRT)](https://1drv.ms/u/s!AjW2oDh90VIGl5RmwSw48w8wq7fjJQ)
+
+[Poco C++ v1.6.1 built by MSVC14 for Win10 as static libraries (but dynamically linked to CRT)](https://1drv.ms/u/s!AjW2oDh90VIGl5Rn01uFAZe2VOiZNw)
+
+In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ (as macro variables in the property sheets, or as environment variables).
+
+The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
 Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. Then there are just a couple of things to set:
 
