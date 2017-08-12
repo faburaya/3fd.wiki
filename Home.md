@@ -58,7 +58,11 @@ In case you are running the tests in an older Windows version, you will need to 
 
 than you can export it to a pfx file (including the private key) and import in your test machine(s).
 
-Notice that in parameter _Subject_ you must have the same name used in source files _IntegrationTests\tests_rpc.cpp_ and _TestRpcClient\tests_rpc.cpp_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
+(Notice that in parameter _Subject_ you must have the same name used in source files _IntegrationTests\tests_rpc.cpp_ and _TestRpcClient\tests_rpc.cpp_.)
+
+The issued certificates are not automatically taken as trustworthy. So you will have to copy them to _"Trusted Root Certification Authorities\Certificates"_ (in management console).
+
+Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
 
 ### Windows Web Services API
 
