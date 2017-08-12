@@ -30,9 +30,18 @@ In the early stages of this project, the latest distribution of [MinGW for Windo
 
 ## Prepare to make integration tests work
 
-This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the Microsoft RPC and WWS API wrappers and MSSQL broker helpers.
+This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL, Microsoft RPC and WWS API wrappers and MSSQL broker helpers.
 
 The integration tests for RPC and WWS API wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient and TestsWwsClient projects) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the servers to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running. When the RPC request-response test case starts at server side, then the execution of _TestRpcClient.exe_ can be resumed. When the server side test case for WWS module starts, then the execution of _TestWwsClient.exe_ can be resumed.
+
+### OpenCL
+
+Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by choosing
+
+> #ifdef _WIN32
+>    static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_CPU;
+
+in _tests_opencl.cpp_.
 
 ### Microsoft RPC
 
