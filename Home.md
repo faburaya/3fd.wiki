@@ -36,12 +36,13 @@ The integration tests for RPC and WWS API wrappers are split into server (Integr
 
 ### OpenCL
 
-Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by choosing
+Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by changing
 
-> #ifdef _WIN32
->    static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_CPU;
+> static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_GPU;
 
-in _tests_opencl.cpp_.
+in _tests_opencl.cpp_ to
+
+> static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_CPU;
 
 ### Microsoft RPC
 
