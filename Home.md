@@ -44,6 +44,8 @@ in _tests_opencl.cpp_ to
 
 > static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_CPU;
 
+Notice that even when you set everything right, some tests might not pass. For example, I have an Intel Core i5 machine whose integrated GPU cannot perform most of the buffer mapping operations. I guess these are short-comings of the OpenCL implementations of some vendors. (Normally, AMD hardware devices are the most compliant with Khronos OpenCL standard.)
+
 ### Microsoft RPC
 
 The tests cover several scenarios with different security set-ups. The security set-up for NTLM and Kerberos SSP's is selected when the test applications are built, by choosing one of the macros in _TestShared\rpc_test_shared.h_:
