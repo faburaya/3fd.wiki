@@ -24,7 +24,7 @@ Basically, you download the source code where the main project is the framework.
 
 Applications built using the framework require at least Windows Vista (or Server 2008). The main reason for such dependency is because these Windows versions introduced several improvements in the Win32 API that help this framework to be faster.
 
-The project is currently being developed in [Visual Studio 2015 Community Update 3](http://www.visualstudio.com/downloads/download-visual-studio-vs) and it uses C++11 language features like lambdas and variadic macros. That's why the client application has to be compiled in a C++11 compliant compiler. Currently, the only compilers I know to be capable of it are the [Microsoft Visual C++](http://www.visualstudio.com/downloads/download-visual-studio-vs) 2013 (or later) (including Express and Community editions) and [Clang](http://clang.llvm.org/) v3.3 (or later).
+The project is currently being developed in [Visual Studio 2015 Community Update 3](http://www.visualstudio.com/downloads/download-visual-studio-vs) and it uses C++11 language features like lambdas and variadic macros. That's why the client application has to be compiled in a C++11 compliant compiler. Currently, the only compilers I know to be capable of it are the [Microsoft Visual C++](http://www.visualstudio.com/downloads/download-visual-studio-vs) 2013 (or later, including Express and Community editions) and [Clang](http://clang.llvm.org/) v3.3 (or later).
 
 In the early stages of this project, the latest distribution of [MinGW for Windows](http://tdm-gcc.tdragon.net/) was based on GCC 4.7, which is not compatible. They were not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang was chosen in the POSIX port of 3FD.
 
@@ -36,13 +36,7 @@ The integration tests for RPC and WWS API wrappers are split into server (Integr
 
 ### OpenCL
 
-Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by changing
-
-> <entry key="testOclUseGpuDevice" value="true" />
-
-in _IntegrationTests.exe.3fd.config_ to
-
-> <entry key="testOclUseGpuDevice" value="false" />
+Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by changing the key **testOclUseGpuDevice** in _IntegrationTests.exe.3fd.config_.
 
 Notice that even when you set everything right, some tests might not pass. For example, I have an Intel Core i5 machine whose integrated GPU cannot perform most of the buffer mapping operations. I guess these are short-comings of the OpenCL implementations of some vendors. (Normally, AMD hardware devices are the most compliant with Khronos OpenCL standard.)
 
@@ -54,7 +48,7 @@ The tests cover several scenarios with different security set-ups. The security 
  * **SCENARIO_SINGLE_BOX_AD_SEC** also has all test applications running in a single box, but there is availability of Microsoft Active Directory Services for authentication (Kerberos) of calls using both local and TCP protocol sequences
  * **SCENARIO_REMOTE_WITH_AD_SEC** uses only TCP protocol sequence, hence allowing the client and test applications to run in separate boxes and authenticate using Microsoft Active Directory Services (Kerberos)
 
-You are also required to specify you RPC server location and its SPN (registered Server Principal Name, which unless set otherwise is the FQDN of the user account running _IntegrationTests.exe_) in the keys _testRpcServerPrincipalName_, _testRpcServerSingleBox_ and _testRpcServerWithADSec_ of _TestRpcClient.exe.3fd.config_.
+You are also required to specify you RPC server location and its SPN (registered Server Principal Name, which unless set otherwise is the FQDN of the user account running _IntegrationTests.exe_) in the keys **testRpcServerPrincipalName**, **testRpcServerSingleBox** and **testRpcServerWithADSec** of _TestRpcClient.exe.3fd.config_.
 
 For the SCHANNEL test case you must set up client and server side certificates. For Windows 8.1 and later you can do it with a Powershell prompt elevated with admin privileges:
 
@@ -79,7 +73,7 @@ Finally, having all the applications built with those changes and certificates i
 ### Windows Web Services API
 
 Wrappers for WWS API set up the web server using the provided WSDL. You must specify valid addresses for the endpoints in 
-_IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then you use the same addresses in the keys _testWwsHostUnsecEndpoint_, _testWwsHostSslEndpoint_ and _testWwsHostHAuthEndpoint_ of _TestWwsClient.exe.3fd.config_.
+_IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then you use the same addresses in the keys **testWwsHostUnsecEndpoint**, **testWwsHostSslEndpoint** and **testWwsHostHAuthEndpoint** of _TestWwsClient.exe.3fd.config_.
 
 For transport security, again you need to set up some certificates. In the Visual Studio developer prompt, run
 
@@ -105,7 +99,7 @@ In the server machine, go to the Windows management console (_mmc.exe_) and use 
 
 (The application ID can be any GUID.)
 
-In _TestWwsClient.exe.3fd.config_ the same hash must be set to key _testWwsCliCertThumbprint_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
+In _TestWwsClient.exe.3fd.config_ the same hash must be set to key **testWwsCliCertThumbprint**. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
 
 ### Broker
 
@@ -115,7 +109,7 @@ The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection t
  * The firewall allows incoming connections to such TCP port (by default, Windows Firewall does not)
  * You have created the database and login "tester" for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
  * You have installed the Microsoft ODBC driver for SQL Server
- * The connection string is right in the key _testBrokerWindowsMsSqlDbConnString_ of _IntegrationTests.exe.3fd.config_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+ * The connection string is right in the key **testBrokerWindowsMsSqlDbConnString** of _IntegrationTests.exe.3fd.config_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
 
 ## Setting up your build environment to use 3FD
 
