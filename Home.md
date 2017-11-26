@@ -32,7 +32,7 @@ In the early stages of this project, the latest distribution of [MinGW for Windo
 
 This is optional, but you might want to run the integration tests in order to test how compliant to the framework requirements your environment is. The modules that require special attention are the OpenCL, Microsoft RPC and WWS API wrappers and MSSQL broker helpers.
 
-The integration tests for RPC and WWS API wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient and TestsWwsClient projects) applications. All the applications must start simultaneously, but the client applications stay on hold until the user allows them to continue. That is because they must wait the servers to become available before firing their requests. The user has to observe _IntegrationTests.exe_ running. When the RPC request-response test case starts at server side, then the execution of _TestRpcClient.exe_ can be resumed. When the server side test case for WWS module starts, then the execution of _TestWwsClient.exe_ can be resumed.
+The integration tests for RPC and WWS API wrappers are split into server (IntegrationTests project, where the tests for all other modules also reside) and client (TestRpcClient and TestsWwsClient projects) applications. All the applications must be started, but the client applications stay on hold, waiting the servers to become available before firing their requests (or they time out, if that takes too long).
 
 ### OpenCL
 
