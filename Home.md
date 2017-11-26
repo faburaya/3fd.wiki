@@ -24,9 +24,9 @@ Basically, you download the source code where the main project is the framework.
 
 Applications built using the framework require at least Windows Vista (or Server 2008). The main reason for such dependency is because these Windows versions introduced several improvements in the Win32 API that help this framework to be faster.
 
-The project is currently being developed in [Visual Studio 2015 Community Update 3](http://www.visualstudio.com/downloads/download-visual-studio-vs) and it uses C++11 language features like lambdas and variadic macros. That's why the client application has to be compiled in a C++11 compliant compiler. Currently, the only compilers I know to be capable of it are the [Microsoft Visual C++ 2013 and 2015](http://www.visualstudio.com/downloads/download-visual-studio-vs) (including Express and Community editions) and [Clang](http://clang.llvm.org/) v3.3 (or later) with [libc++](http://libcxx.llvm.org/).
+The project is currently being developed in [Visual Studio 2015 Community Update 3](http://www.visualstudio.com/downloads/download-visual-studio-vs) and it uses C++11 language features like lambdas and variadic macros. That's why the client application has to be compiled in a C++11 compliant compiler. Currently, the only compilers I know to be capable of it are the [Microsoft Visual C++](http://www.visualstudio.com/downloads/download-visual-studio-vs) 2013 (or later) (including Express and Community editions) and [Clang](http://clang.llvm.org/) v3.3 (or later).
 
-In the early stages of this project, the latest distribution of [MinGW for Windows](http://tdm-gcc.tdragon.net/) was based on GCC 4.7, which is not compatible. They were not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang and libc++ were chosen in the POSIX port of 3FD.
+In the early stages of this project, the latest distribution of [MinGW for Windows](http://tdm-gcc.tdragon.net/) was based on GCC 4.7, which is not compatible. They were not C++11 compliant enough, rather because of the Standard Library implementation which is a little outdated compared to MSVC. The same problem was verified in Linux. Because of that, Clang was chosen in the POSIX port of 3FD.
 
 ## Prepare to make integration tests work
 
@@ -38,11 +38,11 @@ The integration tests for RPC and WWS API wrappers are split into server (Integr
 
 Luckily, in Windows it is pretty straightforward to have OpenCL enabled applications work. All you need is a compliant driver for you GPU. However, the driver packages of some GPU's provide incomplete support to OpenCL or even none at all. In those cases, you can still make most of the integration tests pass as long as you change the accelerator device to be your CPU. That can be done by changing
 
-> static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_GPU;
+> <entry key="testOclUseGpuDevice" value="true" />
 
-in _tests_opencl.cpp_ to
+in _IntegrationTests.exe.3fd.config_ to
 
-> static const cl_device_type oclDeviceType = CL_DEVICE_TYPE_CPU;
+> <entry key="testOclUseGpuDevice" value="false" />
 
 Notice that even when you set everything right, some tests might not pass. For example, I have an Intel Core i5 machine whose integrated GPU cannot perform most of the buffer mapping operations. I guess these are short-comings of the OpenCL implementations of some vendors. (Normally, AMD hardware devices are the most compliant with Khronos OpenCL standard.)
 
@@ -54,7 +54,7 @@ The tests cover several scenarios with different security set-ups. The security 
  * **SCENARIO_SINGLE_BOX_AD_SEC** also has all test applications running in a single box, but there is availability of Microsoft Active Directory Services for authentication (Kerberos) of calls using both local and TCP protocol sequences
  * **SCENARIO_REMOTE_WITH_AD_SEC** uses only TCP protocol sequence, hence allowing the client and test applications to run in separate boxes and authenticate using Microsoft Active Directory Services (Kerberos)
 
-You are also required to specify you RPC server location and its SPN (registered Server Principal Name, which unless set otherwise is the FQDN of the user account running _IntegrationTests.exe_) in the beginning of _TestRpcClient\tests_rpc.cpp_.
+You are also required to specify you RPC server location and its SPN (registered Server Principal Name, which unless set otherwise is the FQDN of the user account running _IntegrationTests.exe_) in the keys _testRpcServerPrincipalName_, _testRpcServerSingleBox_ and _testRpcServerWithADSec_ of _TestRpcClient.exe.3fd.config_.
 
 For the SCHANNEL test case you must set up client and server side certificates. For Windows 8.1 and later you can do it with a Powershell prompt elevated with admin privileges:
 
@@ -70,7 +70,7 @@ In case you are running the tests in an older Windows version, you will need to 
 
 than you can export it to a pfx file (including the private key) and import in your test machine(s).
 
-(Notice that in parameter _Subject_ you must have the same name used in source files _IntegrationTests\tests_rpc.cpp_ and _TestRpcClient\tests_rpc.cpp_.)
+(Notice that in parameter _Subject_ we use the same name specified in source files _IntegrationTests\tests_rpc.cpp_ and _TestRpcClient\tests_rpc.cpp_.)
 
 The issued certificates are not automatically taken as trustworthy. So you will have to copy them to _"Trusted Root Certification Authorities\Certificates"_ (in management console).
 
@@ -79,7 +79,7 @@ Finally, having all the applications built with those changes and certificates i
 ### Windows Web Services API
 
 Wrappers for WWS API set up the web server using the provided WSDL. You must specify valid addresses for the endpoints in 
-_IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then you use the same addresses in _TestWwsClient\tests_wws.cpp_.
+_IntegrationTests\calculator.wsdl_ at _//wsdl:definitions/wsdl:service/_. Then you use the same addresses in the keys _testWwsHostUnsecEndpoint_, _testWwsHostSslEndpoint_ and _testWwsHostHAuthEndpoint_ of _TestWwsClient.exe.3fd.config_.
 
 For transport security, again you need to set up some certificates. In the Visual Studio developer prompt, run
 
@@ -105,7 +105,7 @@ In the server machine, go to the Windows management console (_mmc.exe_) and use 
 
 (The application ID can be any GUID.)
 
-In _TestWwsClient\tests_wws.cpp_ the same hash must be set to variable _clientCertificateThumbprint_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
+In _TestWwsClient.exe.3fd.config_ the same hash must be set to key _testWwsCliCertThumbprint_. Finally, having all the applications built with those changes and certificates in place, remember to allow all TCP connections to _IntegrationTests.exe_ in your firewall.
 
 ### Broker
 
@@ -113,20 +113,15 @@ The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection t
 
  * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
  * The firewall allows incoming connections to such TCP port (by default, Windows Firewall does not)
- * You have created the database for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
-You have created the login "tester" with password "tester", and granted db_owner privilege to such user in _SvcBrokerDatabase_
+ * You have created the database and login "tester" for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
  * You have installed the Microsoft ODBC driver for SQL Server
- * The hardcoded connection string is right in _IntegrationTests\tests_broker.cpp_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+ * The connection string is right in the key _testBrokerWindowsMsSqlDbConnString_ of _IntegrationTests.exe.3fd.config_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
 
 ## Setting up your build environment to use 3FD
 
-First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. In order to keep your applications less dependents on third party libraries to be carried around, I made a practical choice to use both Boost and POCO as static libraries. It is a little bit of work to build all of them from source, so I made those builds available for download:
+First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. In order to keep your applications less dependents on third party libraries to be carried around, I made a practical choice to use both Boost and POCO as static libraries. It is a little bit of work to build all of them from source, so I automated this work as one of the initial tasks of 3FD solution build script for Powershell (__build.ps1_).
 
-[Boost v1.63 built by MSVC14 for Win10 as static libraries (but dynamically linked to CRT)](https://1drv.ms/u/s!AjW2oDh90VIGl5RmwSw48w8wq7fjJQ)
-
-[Poco C++ v1.6.1 built by MSVC14 for Win10 as static libraries (but dynamically linked to CRT)](https://1drv.ms/u/s!AjW2oDh90VIGl5Rn01uFAZe2VOiZNw)
-
-In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ (as macro variables in the property sheets, or as environment variables). Pay attention to the fact that, however you choose to get your Boost and POCO builds, the 3FD solution in MSVC expects to find Boost headers in _$(BOOST_HOME)\include_ and libraries in _$(BOOST_HOME)\lib\x64_ (or Win32), while POCO headers in _$(POCO_ROOT)\Foundation\include_ (as an example, specifically for POCO Foundation project).
+In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ as environment variables. Pay attention to the fact that, however you choose to get your Boost and POCO builds, the 3FD solution in MSVC expects to find Boost headers in _$(BOOST_HOME)\include_ and libraries in _$(BOOST_HOME)\lib\x64_ (or Win32), while POCO headers in _$(POCO_ROOT)\Foundation\include_ (as an example, specifically for POCO Foundation project).
 
 The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
