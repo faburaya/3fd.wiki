@@ -113,13 +113,20 @@ The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection t
 
 ## Setting up your build environment to use 3FD
 
-First you need to compile the framework. Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. In order to keep your applications less dependents on third party libraries to be carried around, I made a practical choice to use both Boost and POCO as static libraries. It is a little bit of work to build all of them from source, so I automated this work as one of the initial tasks of 3FD solution build script for Powershell (__build.ps1_).
+First you need to compile the framework. For that you just need to run the solution build script for Powershell (__build.ps1__). Remember [POCO](http://pocoproject.org) (libraries Foundation, XML, Util and Data/ODBC) and [Boost](http://www.boost.org) are dependencies that must be present and built by your development environment. In order to keep your applications less dependents on third party libraries to be carried around, I made a practical choice to use both Boost and POCO as static libraries. It is a little bit of work to build all of them from source, so I automated this work as one of the initial tasks of the build scripts. If you let it, those dependencies will be built and installed in the location specified by the environment variables _BOOST_HOME_ and _POCO_ROOT_ that you MUST set like this:
 
-In order to let Visual Studio solution find these builds, you must set _BOOST_HOME_ and _POCO_ROOT_ as environment variables. Pay attention to the fact that, however you choose to get your Boost and POCO builds, the 3FD solution in MSVC expects to find Boost headers in _$(BOOST_HOME)\include_ and libraries in _$(BOOST_HOME)\lib\x64_ (or Win32), while POCO headers in _$(POCO_ROOT)\Foundation\include_ (as an example, specifically for POCO Foundation project).
+> BOOST_HOME = C:\Program Files\Boost\v1.65.1\
+> POCO_ROOT = C:\Program Files\POCO\v1.7.9\
+
+Pay attention! The location is of your choice, but the version number in the path MUST be the same currently in use by 3FD project, otherwise the build script WILL FAIL. Had everything went good, you only need to use the build script like this:
+
+> .\build.ps1 -arch {x86|x64|ARM|all} -xp {yes|no} -rebuild {yes|no}
+
+It should take a while, but in the end you have in the "build" folder that has everything you need (headers, compiled libraries and symbols) to use the framework in your projects.
 
 The procedure for [the POSIX port is here](http://github.com/faburaya/3fd/wiki/posix-port).
 
-Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. Then there are just a couple of things to set:
+Once the framework is compiled, you are going to set up your solution to link to the framework just like you do for any other static library. You should also set you Visual C++ projects to use those environment variables for finding [POCO](http://pocoproject.org) and [Boost](http://www.boost.org) installation. Then there are just a couple of things to set:
 
  * Define the macro _ENABLE_3FD_CST_ in your environment so as to enable the stack tracing feature in your release (recommended);
 
