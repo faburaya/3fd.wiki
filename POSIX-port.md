@@ -58,7 +58,7 @@ This is optional, but you might want to run the integration tests in order to te
 
 ### 6.1. OpenCL
 
-I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapted to use the CPU as the accelerator device. You can change it to GPU if you are running your POSIX in real hardware with OpenCL enabled drivers. My testing environment has AMD hardware, so I have installed the [AMD APP SDK](http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/), which should be enough to make things work. However, those things rarely install without glitches. In my case, the installation scripts always fail just after registering the OpenCL device vendor in _/etc/OpenCL/vendors_. Then I need to go into the AMD APP SDK installation directory (usually _/opt/AMDAPPSDK-X.Y_) and
+I test the OpenCL wrappers in my Linux VM, so the OpenCL tests are already adapted to use the CPU as the accelerator device. You can change it to GPU if you are running your POSIX in real hardware with OpenCL enabled drivers. My testing environment has AMD hardware, so I have installed the [AMD APP SDK](https://developer.amd.com/amd-accelerated-parallel-processing-app-sdk/), which should be enough to make things work. However, those things rarely install without glitches. In my case, the installation scripts always fail just after registering the OpenCL device vendor in _/etc/OpenCL/vendors_. Then I need to go into the AMD APP SDK installation directory (usually _/opt/AMDAPPSDK-X.Y_) and
 
  1. Merge the directory _lib/sdk_ into _lib_ (overwriting the link _libOpenCL.so_)
  2. Add this lib path to _/etc/ld.so.conf.d/amdapp_x86_64.conf_ (for x64)
@@ -74,8 +74,8 @@ The helpers for Microsoft SQL Server Service Broker rely on an ODBC connection t
  * The SQL Server instance allows connections via TCP (take note of the port, which is 1433 by default)
  * The firewall allows your Linux box to connect to such TCP port
  * You have created the database and login for tests, which can be done by running the script _CreateMsSqlSvcBrokerDatabase.sql_
- * You have installed the [Microsoft ODBC driver for SQL Server](http://docs.microsoft.com/en-us/sql/connect/odbc/linux/connection-string-keywords-and-data-source-names-dsns)
- * The connection string is right in _IntegrationTests.3fd.config_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
+ * You have installed the [Microsoft ODBC driver for SQL Server](https://docs.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
+ * The [connection string](http://docs.microsoft.com/en-us/sql/connect/odbc/linux/connection-string-keywords-and-data-source-names-dsns) is right in _IntegrationTests.3fd.config_, which means there you need to have the version of the driver you installed and the network address of you SQL Server instance (including the TCP port)
 
 **ATTENTION!**
 
